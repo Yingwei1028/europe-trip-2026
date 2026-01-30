@@ -41,6 +41,31 @@
             color: #0066cc;
             text-decoration: none;
         }
+
+        .click-button {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff6b6b;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .click-button:hover {
+            background-color: #ff5252;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .click-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
     </style>
 </head>
 
@@ -48,6 +73,7 @@
     <main>
         <h1>Welcome to My Website</h1>
         <p>This is the main content area.</p>
+        <button class="click-button" onclick="clickEffect(event)">點擊我</button>
     </main>
 
     <footer>
@@ -58,6 +84,56 @@
             <a href="#">Contact</a>
         </p>
     </footer>
+
+    <script>
+        function clickEffect(event) {
+            const button = event.target;
+
+            // 創建波紋效果
+            const ripple = document.createElement('span');
+            ripple.style.position = 'absolute';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+            ripple.style.backgroundColor = 'rgba(255, 255, 255, 0.6)';
+            ripple.style.borderRadius = '50%';
+            ripple.style.pointerEvents = 'none';
+
+            // 計算點擊位置
+            const rect = button.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            ripple.style.left = (x - 10) + 'px';
+            ripple.style.top = (y - 10) + 'px';
+            ripple.style.animation = 'ripple-animation 0.6s ease-out';
+
+            button.style.position = 'relative';
+            button.style.overflow = 'hidden';
+            button.appendChild(ripple);
+
+            // 移除波紋
+            setTimeout(() => ripple.remove(), 600);
+
+            // 顯示點擊提示
+            alert('你點擊了按鈕！');
+        }
+    </script>
+
+    <style>
+        @keyframes ripple-animation {
+            from {
+                width: 20px;
+                height: 20px;
+                opacity: 0.6;
+            }
+
+            to {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+            }
+        }
+    </style>
 </body>
 
 </html>
