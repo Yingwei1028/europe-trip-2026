@@ -1,139 +1,1201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>2026 瑞法摩旅助手 | Ying-Wei</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --app-blue: #2563eb;
         }
 
         body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .date-tab {
+            flex: 0 0 65px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .date-tab.active {
+            @apply bg-blue-600 text-white shadow-lg ring-4 ring-blue-100;
+            transform: scale(1.05);
+        }
+
+        #detailModal {
+            display: none;
+        }
+
+        #detailModal.active {
             display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
+            animation: fadeIn 0.2s ease-out forwards;
         }
 
-        main {
-            flex: 1;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
 
-        footer {
-            background-color: #333;
-            color: white;
-            padding: 20px;
-            text-align: center;
-            margin-top: auto;
+        .modal-content {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        footer a {
-            color: #0066cc;
-            text-decoration: none;
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
         }
 
-        .click-button {
-            padding: 15px 40px;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            background-color: #ff6b6b;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 30px;
-            transition: all 0.1s ease;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        .tag {
+            @apply text-[10px] font-black px-2 py-1 rounded-md uppercase tracking-wider mr-1 mb-1 inline-block;
         }
 
-        .click-button:hover {
-            background-color: #ff5252;
-            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
-            transform: translateY(-2px);
+        .tag-food {
+            @apply bg-orange-100 text-orange-700 border border-orange-200;
         }
 
-        .click-button:active {
-            transform: scale(0.95);
-            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        .tag-gift {
+            @apply bg-purple-100 text-purple-700 border border-purple-200;
+        }
+
+        .tag-must {
+            @apply bg-red-100 text-red-700 border border-red-200;
+        }
+
+        .tag-trans {
+            @apply bg-emerald-100 text-emerald-700 border border-emerald-200;
+        }
+
+        .tag-work {
+            @apply bg-amber-100 text-amber-700 border border-amber-200;
+        }
+
+        .tag-info {
+            @apply bg-blue-100 text-blue-700 border border-blue-200;
         }
     </style>
 </head>
 
-<body>
-    <main>
-        <h1>Welcome to My Website</h1>
-        <p>This is the main content area.</p>
-        <button class="click-button" onclick="clickEffect(event)">點擊我</button>
-    </main>
+<body class="pb-32">
 
-    <footer>
-        <p>&copy; 2024 My Website. All rights reserved.</p>
-        <p>
-            <a href="#">Privacy</a> |
-            <a href="#">Terms</a> |
-            <a href="#">Contact</a>
-        </p>
-    </footer>
+    <header class="bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-gray-100 pt-8 pb-3 px-4 shadow-sm">
+        <div class="flex justify-between items-end mb-4">
+            <div>
+                <h1 class="text-2xl font-black text-gray-900 tracking-tighter">EUROPE 2026</h1>
+                <p class="text-[10px] font-bold text-blue-600 tracking-widest uppercase">Mobile Pocket Guide</p>
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] font-black text-gray-400">YING-WEI CHEN</span>
+            </div>
+        </div>
+        <div class="flex overflow-x-auto space-x-3 pb-2 no-scrollbar" id="dateBar"></div>
+    </header>
+
+    <main id="appBody" class="p-4 space-y-4"></main>
+
+    <!-- Detailed Modal -->
+    <div id="detailModal" class="fixed inset-0 z-[60] bg-black/60 flex items-end justify-center px-0 sm:px-4">
+        <div
+            class="modal-content bg-white w-full max-w-lg rounded-t-[2.5rem] sm:rounded-3xl h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="h-1.5 w-12 bg-gray-200 rounded-full mx-auto my-4 shrink-0"></div>
+
+            <div class="flex-1 overflow-y-auto px-6 pb-20 no-scrollbar">
+                <div id="modalHeader" class="mb-6">
+                    <span id="modalTime"
+                        class="text-xs font-black text-white bg-gray-900 px-3 py-1.5 rounded-xl"></span>
+                    <h2 id="modalTitle" class="text-2xl font-black text-gray-900 mt-4 leading-tight"></h2>
+                    <div id="modalTags" class="mt-2 flex flex-wrap"></div>
+                </div>
+
+                <div class="space-y-6">
+                    <section>
+                        <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"><i
+                                class="fa-solid fa-align-left mr-1"></i> 行程詳細細節</h4>
+                        <p id="modalDetail"
+                            class="text-sm text-gray-600 leading-relaxed bg-gray-50 p-4 rounded-2xl whitespace-pre-wrap text-left">
+                        </p>
+                    </section>
+
+                    <section id="modalGuideSection">
+                        <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2"><i
+                                class="fa-solid fa-lightbulb mr-1"></i> 導遊特別叮嚀</h4>
+                        <div id="modalGuide" class="space-y-3"></div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="p-6 bg-white border-t border-gray-100 flex space-x-3">
+                <button onclick="closeModal()"
+                    class="flex-1 bg-gray-100 text-gray-500 font-black py-4 rounded-2xl text-xs active:scale-95 transition-transform">關閉</button>
+                <a id="modalNavBtn" target="_blank" href="#"
+                    class="flex-[2] bg-blue-600 text-white font-black py-4 rounded-2xl text-xs text-center active:scale-95 transition-transform shadow-lg shadow-blue-200">
+                    <i class="fa-solid fa-location-arrow mr-2"></i> 開啟地圖導航
+                </a>
+            </div>
+        </div>
+        <div class="absolute inset-0 -z-10" onclick="closeModal()"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-50">
+        <div
+            class="bg-gray-900/95 backdrop-blur-lg rounded-3xl py-4 px-8 flex justify-between items-center shadow-2xl border border-white/10">
+            <button onclick="navDay(-1)" class="text-white/40 active:text-white transition-colors p-2"><i
+                    class="fa-solid fa-chevron-left text-lg"></i></button>
+            <div class="text-center">
+                <p id="navLabelDay" class="text-white font-black text-sm tracking-widest">DAY 1</p>
+                <p id="navLabelDate" class="text-white/40 text-[9px] font-bold">3/09 MON</p>
+            </div>
+            <button onclick="navDay(1)" class="text-white/40 active:text-white transition-colors p-2"><i
+                    class="fa-solid fa-chevron-right text-lg"></i></button>
+        </div>
+    </div>
 
     <script>
-        function clickEffect(event) {
-            const button = event.target;
+        const tripData = [
+            {
+                id: 1, date: '3/10', week: 'TUE', title: '抵達日內瓦 & 市區巡禮', city: 'Geneva', hotel: '宜必思快捷飯店', items: [
+                    {
+                        time: '9:25',
+                        type: 'trans',
+                        name: '抵達日內瓦機場 (GVA)',
+                        detail: '抵達第一航廈，請跟隨指標前往行李提取大廳 (Baggage Reclaim Hall)。',
+                        guide: [{ type: 'info', icon: 'fa-ticket', text: '【免費車票】在行李大廳出口處附近領取「80 分鐘免費車票」。' }],
+                        nav: 'Geneva Airport'
+                    },
+                    {
+                        time: '10:00',
+                        type: 'trans',
+                        name: '前往飯店 Check-in',
+                        detail: '飯店：Ibis Budget Genève Palexpo Aéroport。\n地址：Route Francois-Peyrot 28, Le Grand-Saconnex, Geneve。',
+                        guide: [
+                            { type: 'info', icon: 'fa-person-walking', text: '方式1：步行約 950 公尺，約 14 分鐘即可抵達。' },
+                            { type: 'info', icon: 'fa-bus', text: '方式2：搭乘 5 號公車，在 Genève-Aéroport-Terminal 站上車，2 站 (約 4 分鐘) 在 Palexpo 下車。' }
+                        ],
+                        nav: 'Ibis Budget Genève Palexpo Aéroport'
+                    },
+                    {
+                        time: '10:30',
+                        type: 'food',
+                        name: '行李放置 & 搭5號公車',
+                        detail: '放好行李後搭5號公車前往市區。',
+                        guide: [{ type: 'info', icon: 'fa-bus', text: '搭乘 5 號公車 (往 Thônex-Vallard) 於 Palexpo站上車， Bel-Air 站下車，如果大噴泉不去的話搭到 Palais Eynard 站下車。每 8 分鐘一班。' }],
+                        nav: 'Bel-Air Geneva'
+                    },
+                    {
+                        time: '11:15',
+                        type: 'spot',
+                        name: '第一站：大噴泉與花鐘(可能就不去了，如果要去的話後面兩站停留時間縮短)',
+                        detail: '從 Bel-Air 往湖邊走，經過勃朗峰大橋，停留約 30 分鐘。',
+                        guide: [{ type: 'info', icon: 'fa-camera', text: '必拍：花鐘 (L’horloge fleurie) 與地標大噴泉 (Jet d’Eau)。' }],
+                        nav: 'L\'horloge fleurie'
+                    },
+                    {
+                        time: '11:15',
+                        type: 'spot',
+                        name: '第二站：聖彼得大教堂',
+                        detail: '日內瓦的靈魂。開放時間至 17:30。',
+                        guide: [{ type: 'must', icon: 'fa-stairs', text: '【全景攻略】登上塔樓 (成人 7 CHF / 學生 5 CHF)，約 15 分鐘登頂，可拍下湖景與市區全景。' }],
+                        nav: 'Cathédrale Saint-Pierre'
+                    },
+                    {
+                        time: '11:50',
+                        type: 'spot',
+                        name: '第三站：博地弗廣場',
+                        detail: '教堂步行 2 分鐘即達，日內瓦最古老的廣場。停留約 40 分鐘。',
+                        guide: [{ type: 'info', icon: 'fa-coffee', text: '【感受悠閒】推薦在 La Clémence 坐一下。日內瓦大學也在附近。' }],
+                        nav: 'Place du Bourg-de-Four'
+                    },
+                    {
+                        time: '12:30',
+                        type: 'food',
+                        name: '午餐：Restaurant Les Armures',
+                        detail: '中世紀城堡風格餐廳，歷史感極強，柯林頓總統曾造訪。',
+                        guide: [{ type: 'food', icon: 'fa-utensils', text: '【必吃】起司鍋 (Fondue) 和風乾牛肉。' }],
+                        nav: 'Restaurant Les Armures'
+                    },
+                    {
+                        time: '14:00',
+                        type: 'work',
+                        name: 'Palexpo 場佈交接',
+                        detail: '走回 Bel-Air 站(路上會經過Bucherer，可以換免費的勞力士湯匙)搭 5 號公車回 Palexpo 站，先回旅館拿材料。展覽中心就在旅館過馬路對面。',
+                        guide: [{ type: 'must', icon: 'fa-handshake', text: '【重要任務】務必在 15:00 前趕到，準備與翻譯交接，完成攤位場佈。' }],
+                        nav: 'Palexpo'
+                    }
 
-            // 創建波紋效果
-            const ripple = document.createElement('span');
-            ripple.style.position = 'absolute';
-            ripple.style.width = '20px';
-            ripple.style.height = '20px';
-            ripple.style.backgroundColor = 'rgba(255, 255, 255, 0.6)';
-            ripple.style.borderRadius = '50%';
-            ripple.style.pointerEvents = 'none';
+                ]
+            },
+            {
+                id: 2, date: '3/11', week: 'WED', title: '發明展：評分首日', city: 'Geneva', hotel: '宜必思快捷飯店', items: [
+                    { time: '全天', type: 'work', name: '評審評分 (最重要)', detail: '第 51 屆日內瓦國際發明展正式評分。', guide: [{ type: 'must', icon: 'fa-award', text: '全員全天必須留守展位進行解說，爭取最高獎項。' }], nav: 'Palexpo' }
+                ]
+            },
+            {
+                id: 3, date: '3/12', week: 'THU', title: '霞慕尼：白朗峰之巔', city: 'Chamonix', hotel: '宜必思快捷飯店', items: [
+                    {
+                        time: '08:14',
+                        type: 'trans',
+                        name: '前往霞慕尼 (轉乘細節)',
+                        detail: '從機場火車站搭乘火車 08:14-11:13。',
+                        guide: [
+                            { type: 'must', icon: 'fa-train', text: '【重要轉乘】需在 St-Gervais-les-Bains-Le Fayet 站轉乘 Mont-Blanc Express (勃朗峰快車)。' },
+                            { type: 'info', icon: 'fa-mountain', text: '這段轉乘火車風景極美，準備好相機。' }
+                        ],
+                        nav: 'Gare de Saint-Gervais-les-Bains-Le Fayet'
+                    },
+                    {
+                        time: '11:40',
+                        type: 'must',
+                        name: '南針峰纜車 (Aiguille du Midi)',
+                        detail: '搭乘纜車直達海拔 3842 公尺，近距離觀看白朗峰。',
+                        guide: [
+                            { type: 'must', icon: 'fa-snowflake', text: '【高海拔提醒】山頂極冷且氧氣薄，務必穿厚外套，動作緩慢防止高山症。' },
+                            { type: 'info', icon: 'fa-calendar-check', text: '建議事先上網預訂時段，以免現場排隊耽誤行程。' }
+                        ],
+                        nav: 'Téléphérique de l\'Aiguille du Midi'
+                    },
+                    {
+                        time: '14:30',
+                        type: 'spot',
+                        name: '霞慕尼小鎮快閃',
+                        detail: '體驗法式登山小鎮風情，逛逛中心街道。',
+                        guide: [{ type: 'food', icon: 'fa-utensils', text: '【必吃】找小店享用法式可麗餅 (Crêpe) 或熱巧克力。' }],
+                        nav: 'Chamonix Town'
+                    },
+                    {
+                        time: '16:55',
+                        type: 'trans',
+                        name: '回程火車：霞慕尼 → 機場',
+                        detail: '搭乘 16:55-19:45 的回程班次。',
+                        guide: [{ type: 'info', icon: 'fa-clock', text: '同樣需在 St-Gervais-les-Bains-Le Fayet 轉車回日內瓦方向。' }],
+                        nav: 'Gare de Chamonix-Mont-Blanc'
+                    }
+                ]
+            },
+            {
+                id: 4, date: '3/13', week: 'FRI', title: '格呂耶爾、沃韋、蒙特勒', city: 'Gruyères / Vevey / Montreux', hotel: '宜必思快捷飯店', items: [
+                    {
+                        time: '08:15',
+                        type: 'trans',
+                        name: '出發前往格呂耶爾',
+                        detail: '07:30 起床，搭 5 號公車前往機場火車站。搭乘 08:45-10:57 或 08:55-11:28 班次。',
+                        guide: [
+                            { type: 'must', icon: 'fa-train', text: '【重要】前往 Gruyères 需轉車兩次。於 Romont FR 與 Bulle 站進行轉車。' },
+                            { type: 'info', icon: 'fa-box', text: '午餐建議：格呂耶爾選擇較少，建議在日內瓦先買好三明治帶在車上吃。' }
+                        ],
+                        nav: 'Gare de Gruyères'
+                    },
+                    {
+                        time: '11:00',
+                        type: 'food',
+                        name: '第一站：格呂耶爾乳酪工廠',
+                        detail: 'La Maison du Gruyère 就在火車站正對面。',
+                        guide: [
+                            { type: 'gift', icon: 'fa-cheese', text: '【必買】前往 Marché Gruérien (乳酪市集) 購買 AOP 等級乳酪。' },
+                            { type: 'food', icon: 'fa-ice-cream', text: '【必吃美食】帶走一份「雙倍鮮奶油 (Double Cream) 配蛋白霜餅」。' },
+                            { type: 'info', icon: 'fa-clock', text: '時間緊迫，建議跳過導覽直接進入市集。' }
+                        ],
+                        nav: 'La Maison du Gruyère'
+                    },
+                    {
+                        time: '11:35',
+                        type: 'spot',
+                        name: '第二站：格呂耶爾古城與城堡',
+                        detail: '從車站沿緩坡步行 10-15 分鐘上山。',
+                        guide: [
+                            { type: 'info', icon: 'fa-camera', text: '走進中世紀石板路。建議不入內參觀，而在城堡外圍露台拍照，俯瞰阿爾卑斯山谷。' }
+                        ],
+                        nav: 'Château de Gruyères'
+                    },
+                    {
+                        time: '12:20',
+                        type: 'must',
+                        name: '第三站：HR Giger Bar 打卡',
+                        detail: '位於 HR Giger 博物館對面。',
+                        guide: [
+                            { type: 'must', icon: 'fa-alien', text: '【極度壯觀】酒吧內部像外星生物肋骨。停留 10 分鐘拍幾張照片絕對值得。' }
+                        ],
+                        nav: 'HR Giger Bar'
+                    },
+                    {
+                        time: '14:26',
+                        type: 'spot',
+                        name: '第四站：沃韋 (Vevey) 湖濱',
+                        detail: '搭火車抵達 Vevey。步行 10 分鐘至湖邊。',
+                        guide: [
+                            { type: 'must', icon: 'fa-utensils', text: '【地標】與湖中「大叉子」及卓別林雕像拍照打卡。' },
+                            { type: 'info', icon: 'fa-shoe-prints', text: '沿湖濱長廊 (Quai Perrière) 散步，回程穿過彩色老城區。' }
+                        ],
+                        nav: 'The Fork - Alimentarium'
+                    },
+                    {
+                        time: '16:15',
+                        type: 'spot',
+                        name: '第五站：蒙特勒湖濱花道',
+                        detail: '搭火車抵達蒙特勒。穿過馬路直奔湖邊。',
+                        guide: [
+                            { type: 'info', icon: 'fa-leaf', text: '這是瑞士最美湖濱步道。' },
+                            { type: 'must', icon: 'fa-music', text: '【打卡】與 Freddie Mercury 雕像合照，他曾長居於此。' }
+                        ],
+                        nav: 'Place du Marché Montreux'
+                    },
+                    {
+                        time: '17:00',
+                        type: 'spot',
+                        name: '第六站：西庸城堡 (Chillon)',
+                        detail: '搭乘 201 號巴士 (往 Villeneuve) 至 Chillon 站。',
+                        guide: [
+                            { type: 'info', icon: 'fa-camera-retro', text: '【最美外觀】17:00 停止入場，但城堡外觀才是最經典的。拍下「漂浮水上城堡」的夕陽倒影。' }
+                        ],
+                        nav: 'Château de Chillon'
+                    },
+                    {
+                        time: '18:23',
+                        type: 'trans',
+                        name: '歸途：回日內瓦',
+                        detail: '在城堡對面Chillon站搭乘搭 201 巴士回Montreux, Escaliers de la Gare巴士站。準備火車 (18:23 / 18:49) 返回機場。',
+                        guide: [
+                            { type: 'info', icon: 'fa-bus', text: '抵達機場後搭 5 號公車回 Palexpo 站。' }
+                        ],
+                        nav: 'Genève-Aéroport'
+                    }
+                ]
+            },
+            {
+                id: 5, date: '3/14', week: 'SAT', title: '伯恩古城巡禮', city: 'Bern', hotel: '宜必思快捷飯店', items: [
+                    {
+                        time: '08:50',
+                        type: 'trans',
+                        name: '出發前往伯恩 (Bern)',
+                        detail: '08:20 起床，08:50 搭公車前往機場火車站。搭乘 08:45-10:56 或 09:25-11:26 班次。',
+                        guide: [{ type: 'must', icon: 'fa-bread-slice', text: '早餐要在前一天先買好，出發前先在飯店吃完。' }],
+                        nav: 'Bern HB'
+                    },
+                    {
+                        time: '11:45',
+                        type: 'spot',
+                        name: '第一站：舊城區拱廊與噴泉',
+                        detail: '從伯恩火車站出發，沿著主街向東走。這段路有長達 6 公里的石板拱廊。',
+                        guide: [
+                            { type: 'info', icon: 'fa-faucet-drip', text: '尋找著名的食人魔噴泉 (Kindlifresserbrunnen)。伯恩噴泉水可以直接飲用。' }
+                        ],
+                        nav: 'Kindlifresserbrunnen'
+                    },
+                    {
+                        time: '12:56',
+                        type: 'must',
+                        name: '第二站：時鐘塔 (Zytglogge)',
+                        detail: '伯恩最古老的守護者，機械裝置極為精密。',
+                        guide: [
+                            { type: 'must', icon: 'fa-clock', text: '【快閃重點】務必在 13:00 整點前 4 分鐘抵達，看人偶轉動與公雞報曉。' }
+                        ],
+                        nav: 'Zytglogge'
+                    },
+                    {
+                        time: '13:10',
+                        type: 'spot',
+                        name: '第三站：愛因斯坦故居',
+                        detail: 'Einsteinhaus Bern 就在主街旁，是他發表相對論時居住的公寓。',
+                        nav: 'Einstein House'
+                    },
+                    {
+                        time: '13:40',
+                        type: 'spot',
+                        name: '第四站：伯恩大教堂',
+                        detail: '欣賞雄偉的瑞士最高教堂。不登頂也沒關係。',
+                        guide: [
+                            { type: 'info', icon: 'fa-mountain-sun', text: '教堂後方的露台是俯瞰阿勒河 (Aare) 絕佳的制高點。' }
+                        ],
+                        nav: 'Berner Münster'
+                    },
+                    {
+                        time: '14:30',
+                        type: 'spot',
+                        name: '第五站：熊公園 (Bärenpark)',
+                        detail: '跨過尼德格橋，這裡養著伯恩的吉祥物—真正的熊。',
+                        nav: 'Bärenpark'
+                    },
+                    {
+                        time: '15:15',
+                        type: 'spot',
+                        name: '第六站：玫瑰園 (Rosengarten)',
+                        detail: '從熊公園往上爬一小段坡，這是伯恩最完美的拍照點。',
+                        guide: [
+                            { type: 'must', icon: 'fa-camera-retro', text: '【全景點】可以拍到阿勒河轉彎環繞著整個舊城區的壯觀畫面。' }
+                        ],
+                        nav: 'Rosengarten Bern'
+                    },
+                    {
+                        time: '16:00',
+                        type: 'trans',
+                        name: '返回車站',
+                        detail: '從玫瑰園門口搭乘 12 號巴士回車站。準備搭火車 (16:34 / 17:34) 返回日內瓦。',
+                        guide: [
+                            { type: 'info', icon: 'fa-bus', text: '在 Bärenpark 站上車，Hirschengraben 站下車，只需約 10 分鐘，省力保險。' }
+                        ],
+                        nav: 'Bern HB'
+                    }
+                ]
+            },
+            {
+                id: 6, date: '3/15', week: 'SUN', title: '頒獎與前往馬賽', city: 'Marseille', hotel: '東橫INN 馬賽', items: [
+                    {
+                        time: '09:00',
+                        type: 'work',
+                        name: '發明展最後半天 & 頒獎',
+                        detail: '頒獎完畢後回旅館取行李前往馬賽。',
+                        nav: 'Palexpo'
+                    },
+                    {
+                        time: '13:30',
+                        type: 'trans',
+                        name: '前往機場火車站',
+                        detail: '搭公車或步行 (14分鐘) 前往機場。',
+                        nav: 'Genève-Aéroport'
+                    },
+                    {
+                        time: '14:14',
+                        type: 'trans',
+                        name: '接駁火車：機場 → 日內瓦站',
+                        detail: '搭乘 14:14 或 14:25 班次。',
+                        nav: 'Gare de Genève'
+                    },
+                    {
+                        time: '15:29',
+                        type: 'trans',
+                        name: '火車：日內瓦 → 里昂',
+                        detail: '班次：15:29 - 17:22。抵達 Lyon Part Dieu 車站。',
+                        guide: [{ type: 'info', icon: 'fa-clock', text: '轉乘時間約 44 分鐘，請留意月台資訊。' }],
+                        nav: 'Lyon Part Dieu'
+                    },
+                    {
+                        time: '18:06',
+                        type: 'trans',
+                        name: 'TGV：里昂 → 馬賽 (劃位段)',
+                        detail: '班次：18:06 - 19:45。抵達馬賽。',
+                        guide: [
+                            { type: 'must', icon: 'fa-euro-sign', text: '【重要費用】法國段高鐵 TGV 劃位費 €25 (約 NT 900)。' },
+                            { type: 'food', icon: 'fa-shopping-bag', text: '【晚餐】抵達馬賽已晚，建議在日內瓦上車前買好晚餐在車上享用。' }
+                        ],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    },
+                    {
+                        time: '19:55',
+                        type: 'info',
+                        name: '抵達馬賽 & Check-in',
+                        detail: '東橫INN 馬賽聖夏勒站前。步行 550 公尺（約 8 分鐘）。',
+                        guide: [{ type: 'must', icon: 'fa-bed', text: '今晚不安排行程，早點休息。' }],
+                        nav: 'Toyoko INN Marseille Saint Charles'
+                    }
+                ]
+            },
+            {
+                id: 7, date: '3/16', week: 'MON', title: '亞維儂與蒙彼利埃', city: 'Avignon / Montpellier', hotel: '東橫INN 馬賽聖夏勒站前', items: [
+                    {
+                        time: '08:10',
+                        type: 'trans',
+                        name: '前往亞維儂 (Avignon)',
+                        detail: '07:00 起床，07:30 旅館早餐。 (08:40-10:03) 從馬賽(Marseille Saint-Charles)搭火車到亞維儂(Avignon Centre)。',
+                        guide: [{ type: 'info', icon: 'fa-shoe-prints', text: '亞維儂市區景點緊湊，全數步行即可逛完。' }],
+                        nav: 'Gare d\'Avignon-Centre'
+                    },
+                    {
+                        time: '10:30',
+                        type: 'spot',
+                        name: '教皇宮與聖母大教堂',
+                        detail: '歐洲最大的哥德式宮殿。聖母大教堂就在旁邊。',
+                        guide: [
+                            { type: 'info', icon: 'fa-camera', text: '【快閃建議】教皇宮內參觀需 1.5 小時，時間有限建議在廣場拍照即可。' },
+                            { type: 'info', icon: 'fa-church', text: '【免費參觀】聖母大教堂可免費入內，欣賞頂端的金色聖母像。' }
+                        ],
+                        nav: 'Palais des Papes'
+                    },
+                    {
+                        time: '11:30',
+                        type: 'spot',
+                        name: '岩石公園 (Rocher des Doms)',
+                        detail: '亞維儂最美的自然制高點。',
+                        guide: [{ type: 'must', icon: 'fa-mountain-sun', text: '【全景視角】從大教堂旁小徑上山，可俯瞰隆河、聖貝內澤斷橋及對岸新城。' }],
+                        nav: 'Rocher des Doms'
+                    },
+                    {
+                        time: '12:00',
+                        type: 'spot',
+                        name: '聖貝內澤斷橋 (Pont d’Avignon)',
+                        detail: '南法著名的古蹟殘橋。',
+                        guide: [{ type: 'info', icon: 'fa-image', text: '【省錢攻略】不需花錢上橋，在河岸邊拍照最美，能捕捉橋樑在水中的倒影。' }],
+                        nav: 'Pont Saint-Bénezet'
+                    },
+                    {
+                        time: '12:30',
+                        type: 'food',
+                        name: '鐘樓廣場休憩與午餐',
+                        detail: '充滿梧桐樹的 Place de l’Horloge 廣場。',
+                        guide: [{ type: 'food', icon: 'fa-utensils', text: '可在廣場買可麗餅、法式三明治，或坐下來喝杯咖啡。' }],
+                        nav: 'Place de l\'Horloge'
+                    },
+                    {
+                        time: '13:34',
+                        type: 'trans',
+                        name: '火車前往蒙彼利埃',
+                        detail: '搭乘火車 (13:34-14:47) 前往 Montpellier Saint-Roch。',
+                        guide: [{ type: 'must', icon: 'fa-train-tram', text: '【亮點】蒙彼利埃輕軌由大師 Christian Lacroix 設計，車身花紋非常繽紛必拍。' }],
+                        nav: 'Gare de Montpellier-Saint-Roch'
+                    },
+                    {
+                        time: '14:55',
+                        type: 'spot',
+                        name: '戲劇廣場 (Place de la Comédie)',
+                        detail: '蒙彼利埃的靈魂中心，又稱「城市客廳」。',
+                        guide: [{ type: 'must', icon: 'fa-landmark', text: '欣賞雄偉的歌劇院與著名的「三美神雕像噴泉」。' }],
+                        nav: 'Place de la Comédie'
+                    },
+                    {
+                        time: '15:20',
+                        type: 'spot',
+                        name: '穿越中世紀老城區 (L’Écusson)',
+                        detail: '佈滿狹窄石板路、精品店與藝廊的神祕巷弄。',
+                        guide: [{ type: 'info', icon: 'fa-sun', text: '沿著 Rue de la Loge 走，感受最純正的南法陽光與氣息。' }],
+                        nav: 'Rue de la Loge'
+                    },
+                    {
+                        time: '16:00',
+                        type: 'spot',
+                        name: '聖皮埃爾大教堂與凱旋門',
+                        detail: '外觀像堡壘的哥德式建築，巨大的雙圓柱入口。',
+                        guide: [{ type: 'info', icon: 'fa-archway', text: '【拍照推薦】佩魯凱旋門是老城西側入口，氣勢十足。' }],
+                        nav: 'Cathédrale Saint-Pierre de Montpellier'
+                    },
+                    {
+                        time: '16:30',
+                        type: 'spot',
+                        name: '佩魯花園與水道橋',
+                        detail: '快閃行程的最完美句點。',
+                        guide: [{ type: 'must', icon: 'fa-eye', text: '走到盡頭看宏偉的聖克萊門特水道橋，並遠眺城市全景。' }],
+                        nav: 'Promenade du Peyrou'
+                    },
+                    {
+                        time: '17:33',
+                        type: 'trans',
+                        name: '回程馬賽',
+                        detail: '準備回車站搭乘 (17:33-19:38) 回程火車。',
+                        guide: [{ type: 'food', icon: 'fa-bag-shopping', text: '回程約 2 小時，建議在車站買好晚餐或小點心在車上享用。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    }
+                ]
+            },
+            {
+                id: 8, date: '3/17', week: 'TUE', title: '尼斯與坎城海濱', city: 'Nice / Cannes', hotel: '東橫INN 馬賽聖夏勒站前', items: [
+                    {
+                        time: '07:30',
+                        type: 'trans',
+                        name: '前往尼斯 (Nice)',
+                        detail: '06:30 起床，07:00 旅館早餐。搭乘火車到尼斯(Nice-Ville) (07:57-10:38 / 08:57-11:38)。',
+                        guide: [{ type: 'info', icon: 'fa-shoe-prints', text: '尼斯市區主要景點都在中軸線上，全程步行約 3 小時閒逛。' }],
+                        nav: 'Gare de Nice-Ville'
+                    },
+                    {
+                        time: '10:45',
+                        type: 'spot',
+                        name: '梅德森大道 & 聖母聖殿',
+                        detail: '火車站出發進入尼斯最熱鬧大道 (Avenue Jean Médecin)。',
+                        guide: [{ type: 'info', icon: 'fa-camera', text: '【拍照】白色哥德式聖母聖殿就在大道旁，適合快閃合照。' }],
+                        nav: 'Avenue Jean Médecin'
+                    },
+                    {
+                        time: '11:10',
+                        type: 'spot',
+                        name: '馬塞納廣場 (Place Masséna)',
+                        detail: '尼斯的城市心臟，紅牆建築與黑白格地磚。',
+                        guide: [{ type: 'must', icon: 'fa-sun', text: '欣賞太陽神噴泉與宏偉的阿波羅雕像。' }],
+                        nav: 'Place Masséna'
+                    },
+                    {
+                        time: '11:40',
+                        type: 'food',
+                        name: '英國人步行道 & 舊城區小吃',
+                        detail: '漫步天使灣畔。必吃推薦：尼斯小店的 Socca (鷹嘴豆薄餅)。',
+                        guide: [
+                            { type: 'must', icon: 'fa-chair', text: '【經典體驗】坐在 Promenade des Anglais 著名的「藍色椅子」上吹海風。' },
+                            { type: 'info', icon: 'fa-location-dot', text: '若體力好，可往返 #I Love Nice 地標 (約需多加 15 分鐘)。' }
+                        ],
+                        nav: 'Promenade des Anglais'
+                    },
+                    {
+                        time: '12:40',
+                        type: 'trans',
+                        name: '尼斯市區回程交通',
+                        detail: '利用輕軌 L1 線快速回到火車站。',
+                        guide: [{ type: 'info', icon: 'fa-credit-card', text: '搭 L1 電車往 Henri Sappia 方向，在 Gare Thiers 站下。可刷感應式信用卡 (Tap-to-Pay)。' }],
+                        nav: 'Opéra - Vieille Ville'
+                    },
+                    {
+                        time: '13:30',
+                        type: 'trans',
+                        name: '(13:43-14:19)從尼斯(Nice-Ville)搭火車前往坎城 (Cannes)',
+                        detail: '車程約 40 分鐘。坎城景點集中，步行約 2 小時即可逛完。',
+                        nav: 'Gare de Cannes'
+                    },
+                    {
+                        time: '14:35',
+                        type: 'must',
+                        name: '影展核心：節慶宮與紅毯',
+                        detail: 'Palais des Festivals 打卡。',
+                        guide: [{ type: 'must', icon: 'fa-film', text: '【打卡】在著名的紅階梯拍照，並低頭尋找地板上的明星手印步道。' }],
+                        nav: 'Palais des Festivals et des Congrès'
+                    },
+                    {
+                        time: '14:50',
+                        type: 'spot',
+                        name: '老港與蘇給區爬坡',
+                        detail: '經過奢華遊艇區進入老城區 (Le Suquet)。',
+                        guide: [{ type: 'info', icon: 'fa-person-walking-arrow-up', text: '沿著 Rue Saint-Antoine 往上爬約 10-15 分鐘，雖然累但景色值得。' }],
+                        nav: 'Le Suquet'
+                    },
+                    {
+                        time: '15:10',
+                        type: 'must',
+                        name: '坎城之巔：聖母希望教堂',
+                        detail: '坎城最高制高點，俯瞰完整海岸線與節慶宮。',
+                        guide: [{ type: 'must', icon: 'fa-camera-retro', text: '【最美視角】教堂旁的卡斯特爾博物館圍牆外是最佳拍攝位。' }],
+                        nav: 'Église Notre-Dame d\'Espérance'
+                    },
+                    {
+                        time: '15:55',
+                        type: 'food',
+                        name: '步行購物街衝刺',
+                        detail: '下山後穿過繁忙的 Rue Meynadier。',
+                        guide: [{ type: 'food', icon: 'fa-cookie-bite', text: '【快閃美食】在 Marché Forville 傳統市場附近買個法式甜點或零嘴。' }],
+                        nav: 'Marché Forville'
+                    },
+                    {
+                        time: '16:46',
+                        type: 'trans',
+                        name: '回程馬賽',
+                        detail: '回車站搭乘 (16:46-19:03) 回程火車，車程約 2 小時。',
+                        guide: [{ type: 'food', icon: 'fa-bag-shopping', text: '建議買簡單晚餐在車上吃。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    }
+                ]
+            },
+            {
+                id: 9, date: '3/18', week: 'WED', title: '摩納哥與芒通快閃', city: 'Monaco / Menton', hotel: '東橫INN 馬賽聖夏勒站前', items: [
+                    {
+                        time: '07:30',
+                        type: 'trans',
+                        name: '前往摩納哥 (Monaco)',
+                        detail: '06:30 起床，07:00 旅館早餐。搭火車 (7:57-11:18) 出發到摩納哥(Monaco Monte Carlo)，皆需在尼斯 (Nice-ville) 轉車一次。',
+                        guide: [
+                            { type: 'info', icon: 'fa-bus', text: '【支付攻略】摩納哥公車與水上巴士均支援「感應式信用卡」直接刷卡，免去買票麻煩。' },
+                            { type: 'food', icon: 'fa-shopping-basket', text: '【午餐攻略】摩納哥物價極高，建議前一天在馬賽備好輕食或在車上享用。' }
+                        ],
+                        nav: 'Gare de Monaco-Monte-Carlo'
+                    },
+                    {
+                        time: '11:18',
+                        type: 'trans',
+                        name: '抵達摩納哥 & 下坡電梯',
+                        detail: '利用車站高架平台附近的公共電梯 (Elevator to Port Hercule) 降至海平面高度。',
+                        guide: [{ type: 'info', icon: 'fa-sign-hanging', text: '請尋找「Sortie Fontvieille / Le Rocher」指標。' }],
+                        nav: 'Port Hercule'
+                    },
+                    {
+                        time: '11:45',
+                        type: 'spot',
+                        name: '親王宮區 (Le Rocher)',
+                        detail: '搭乘 1 號或 2 號公車直達山頂 (車資 2 歐)。',
+                        guide: [{ type: 'must', icon: 'fa-camera', text: '【全景點】在廣場邊緣 Panoramic View 拍下整個赫丘利港。' }],
+                        nav: 'Palais Princier de Monaco'
+                    },
+                    {
+                        time: '13:00',
+                        type: 'trans',
+                        name: '水上巴士跨港 (Bateau Bus)',
+                        detail: '從皇宮區下坡到港口，搭水上巴士橫跨港口 (2 歐)。',
+                        guide: [{ type: 'info', icon: 'fa-anchor', text: '風景極佳，比走路快很多。下船後搭電梯直達賭場後花園。' }],
+                        nav: 'Bateau Bus Monaco'
+                    },
+                    {
+                        time: '13:30',
+                        type: 'must',
+                        name: '蒙地卡羅賭場 (Casino)',
+                        detail: '電影感十足。必拍正門名車、精品街道。',
+                        nav: 'Casino de Monte-Carlo'
+                    },
+                    {
+                        time: '14:15',
+                        type: 'trans',
+                        name: '車站回程捷徑 (電梯)',
+                        detail: '從賭場廣場沿 Avenue de l’Hermitage 走。',
+                        guide: [{ type: 'must', icon: 'fa-elevator', text: '【秘密通道】Avenue de la Costa 附近有 SNCF 電梯入口，可直接降到月台層，省去大段爬坡。' }],
+                        nav: 'Gare de Monaco-Monte-Carlo'
+                    },
+                    {
+                        time: '15:15',
+                        type: 'spot',
+                        name: '芒通海濱與考克托博物館',
+                        detail: '搭火車(15:01-15:11)抵達芒通 (Menton)。沿陽光大道 (Promenade du Soleil) 漫步。',
+                        nav: 'Musée Jean Cocteau'
+                    },
+                    {
+                        time: '15:35',
+                        type: 'food',
+                        name: '芒通舊城 & 檸檬雪酪',
+                        detail: '進入石板小巷。買檸檬冰淇淋體驗「檸檬之城」。',
+                        guide: [
+                            { type: 'food', icon: 'fa-ice-cream', text: '【必吃推薦】Glacier Tutti Frutti 的「芒通檸檬雪酪 (Sorbet Citron)」，口感極度清爽新鮮！' },
+                            { type: 'gift', icon: 'fa-jar', text: '【必買特產】檸檬果醬 (Confiture de Citron)、檸檬利口酒 (Limoncello)。' }
+                        ],
+                        nav: 'Glacier Tutti Frutti Menton'
+                    },
+                    {
+                        time: '16:15',
+                        type: 'spot',
+                        name: '碼頭防波堤全景',
+                        detail: '走到 Quai Napoléon III 坐在長椅上欣賞五彩繽紛的房子全景。',
+                        guide: [{ type: 'must', icon: 'fa-camera-retro', text: '這是芒通最迷人的明信片時刻。' }],
+                        nav: 'Quai Napoléon III'
+                    },
+                    {
+                        time: '17:33',
+                        type: 'trans',
+                        name: '回程馬賽',
+                        detail: '17:32-21:03搭火車回程，需在尼斯轉車一次。',
+                        guide: [{ type: 'food', icon: 'fa-shopping-cart', text: '回程長途建議在芒通超市 (Casino/Monoprix) 買晚餐或零食帶上車吃。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    }
+                ]
+            },
+            {
+                id: 10, date: '3/19', week: 'THU', title: '馬賽深度 & 艾克斯巡禮', city: 'Marseille / Aix', hotel: '東橫INN 馬賽聖夏勒站前', items: [
+                    {
+                        time: '08:30',
+                        type: 'trans',
+                        name: '出發前往舊港',
+                        detail: '7:30 起床，8:00 旅館早餐。下坡散步約 15 分鐘抵達舊港碼頭。',
+                        nav: 'Vieux-Port de Marseille'
+                    },
+                    {
+                        time: '08:50',
+                        type: 'trans',
+                        name: '搭乘 60 號公車',
+                        detail: '在碼頭邊站牌上車，直達山頂的聖母聖殿。',
+                        guide: [{ type: 'info', icon: 'fa-bus', text: '公車會沿著蜿蜒山路前行，風景極佳。' }],
+                        nav: 'Notre-Dame de la Garde'
+                    },
+                    {
+                        time: '09:10',
+                        type: 'must',
+                        name: '守護聖母聖殿',
+                        detail: '馬賽最高的制高點。參觀教堂內壯麗的金色鑲嵌畫。',
+                        guide: [
+                            { type: 'must', icon: 'fa-camera', text: '【全景點】在戶外平台俯瞰地中海、舊港與接下來要去的伊夫堡。' },
+                            { type: 'info', icon: 'fa-clock', text: '教堂 07:00 即開放，停留約 50 分鐘。' }
+                        ],
+                        nav: 'Basilique Notre-Dame de la Garde'
+                    },
+                    {
+                        time: '10:30',
+                        type: 'must',
+                        name: '探索伊夫堡 (Château d’If)',
+                        detail: '搭船前往基督山伯爵的傳奇牢房。船程約 20 分鐘。',
+                        guide: [
+                            { type: 'info', icon: 'fa-ship', text: '【去程班次】建議 10:30 或 11:00；【回程】11:30 或 12:00。' },
+                            { type: 'must', icon: 'fa-cloud-sun', text: '【備案】若風浪大船隻停駛，行程改去隆尚宮 (Palais Longchamp)。' },
+                            { type: 'info', icon: 'fa-ticket', text: '門票建議視情況提前網路購買。' }
+                        ],
+                        nav: 'Château d\'If'
+                    },
+                    {
+                        time: '12:30',
+                        type: 'food',
+                        name: '舊港午餐 & 建築拍照',
+                        detail: '午餐選擇港邊的小餐館或輕食。',
+                        guide: [{ type: 'info', icon: 'fa-camera-retro', text: '【拍照點】馬賽大鏡子、聖貞堡、現代建築 MuCEM、舊港魚市場。' }],
+                        nav: 'MuCEM'
+                    },
+                    {
+                        time: '13:30',
+                        type: 'gift',
+                        name: '南法土產大掃貨',
+                        detail: '集中在舊港周邊的必買名店區。',
+                        guide: [
+                            { type: 'gift', icon: 'fa-candy-cane', text: '【Le Roy René】必買卡利頌糖 (Calissons)。' },
+                            { type: 'gift', icon: 'fa-soap', text: '【Savonnerie】正宗馬賽皂（通常很重，可買少量）。' },
+                            { type: 'food', icon: 'fa-cookie', text: '【Navettes des Accoules】若有時間去買份橙花餅。' }
+                        ],
+                        nav: 'Le Roy René Marseille'
+                    },
+                    {
+                        time: '14:10',
+                        type: 'trans',
+                        name: '步行至火車站',
+                        detail: '沿主幹道走，經過著名的聖夏勒大階梯。',
+                        guide: [{ type: 'must', icon: 'fa-camera', text: '【Ending拍照】火車站大階梯回頭拍馬賽市景非常壯觀。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    },
+                    {
+                        time: '14:53',
+                        type: 'trans',
+                        name: '前往艾克斯 (Aix-en-Provence)',
+                        detail: '搭乘火車 (14:53-15:38) 前往。抵達後全程步行約 1.5 公里。',
+                        nav: 'Gare d\'Aix-en-Provence Centre'
+                    },
+                    {
+                        time: '15:45',
+                        type: 'spot',
+                        name: '圓亭噴泉 & 米拉波大道(Mirabeau)',
+                        detail: '艾克斯最美的大道。巨大的懸鈴木與貴族府邸。',
+                        guide: [{ type: 'must', icon: 'fa-faucet-drip', text: '【特殊拍照】尋找大道上長滿青苔的「熱水噴泉」(Fontaine de l’Eau Chaude)。' }],
+                        nav: 'Fontaine de la Rotonde'
+                    },
+                    {
+                        time: '16:25',
+                        type: 'spot',
+                        name: '阿爾貝塔斯廣場 & 艾克斯主教座堂Cathédrale Saint-Sauveur',
+                        detail: '巴洛克式優雅廣場。教堂融合了羅馬、哥德與巴洛克建築。',
+                        guide: [{ type: 'info', icon: 'fa-building', text: '阿爾貝塔斯廣場的對稱建築是攝影師的最愛。' }],
+                        nav: 'Place d\'Albertas'
+                    },
+                    {
+                        time: '17:21',
+                        type: 'trans',
+                        name: '回程馬賽',
+                        detail: '準時搭乘 (17:21 / 17:39 / 17:51) 火車回馬賽。',
+                        guide: [{ type: 'food', icon: 'fa-wine-glass', text: '回到馬賽後，在舊港區找一家法式餐廳享受浪漫美食。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    }
+                ]
+            },
+            {
+                id: 11, date: '3/20', week: 'FRI', title: '羅馬遺跡 & 梵谷足跡', city: 'Nîmes / Arles', hotel: '東橫INN 馬賽聖夏勒站前', items: [
+                    {
+                        time: '08:22',
+                        type: 'trans',
+                        name: '前往尼姆 (Nîmes)',
+                        detail: '07:00 起床，07:30 早餐。搭火車 (08:22-09:49) 出發。',
+                        guide: [{ type: 'info', icon: 'fa-water', text: '出站直走 Avenue Feuchères，欣賞兩旁漂亮噴泉直奔競技場。' }],
+                        nav: 'Gare de Nîmes'
+                    },
+                    {
+                        time: '09:50',
+                        type: 'must',
+                        name: '尼姆競技場 (Arènes)',
+                        detail: '保存最完好的古羅馬競技場。',
+                        guide: [
+                            { type: 'must', icon: 'fa-ticket', text: '【震撼視角】票價 10 歐元。建議登頂俯瞰觀眾席，體驗穿越 2000 年的震撼。' }
+                        ],
+                        nav: 'Arènes de Nîmes'
+                    },
+                    {
+                        time: '10:50',
+                        type: 'spot',
+                        name: '方形神殿 (Maison Carrée)',
+                        detail: '世界遺產級別的羅馬神殿。',
+                        guide: [{ type: 'info', icon: 'fa-camera', text: '【拍照】即使不入內，門前的柯林斯柱廊也是極佳的打卡點。' }],
+                        nav: 'Maison Carrée'
+                    },
+                    {
+                        time: '11:30',
+                        type: 'spot',
+                        name: '泉水花園 (Jardins de la Fontaine)',
+                        detail: '優雅的羅馬式園林，重點看「黛安娜神殿」斷崖。',
+                        nav: 'Jardins de la Fontaine'
+                    },
+                    {
+                        time: '12:00',
+                        type: 'food',
+                        name: '尼姆美食與市場',
+                        detail: '前往老城區核心找美食。',
+                        guide: [
+                            { type: 'food', icon: 'fa-plate-wheat', text: '【室內市場 Les Halles】買在地美食：鱈魚醬 (Brandade)、尼姆小肉餅 (Pâté)。' },
+                            { type: 'gift', icon: 'fa-tag', text: '【伴手禮】尼姆是 Denim (丹寧布) 發源地，可選購相關小飾品。' }
+                        ],
+                        nav: 'Les Halles de Nîmes'
+                    },
+                    {
+                        time: '13:58',
+                        type: 'trans',
+                        name: '前往亞爾 (Arles)',
+                        detail: '搭乘火車 (13:49-14:23/14:51-15:07)。',
+                        guide: [
+                            { type: 'must', icon: 'fa-train', text: '【重要轉車】全部車次均需在亞維儂 (Avignon Centre) 轉乘一次。' },
+                            { type: 'info', icon: 'fa-eye', text: '出車站後直走約12-15分鐘，進入拉馬丁廣場(Place Lamartine)，這裡是當年梵谷「黃房子」的所在地(雖然建築已毀)。' }
+                        ],
+                        nav: 'Gare d\'Arles'
+                    },
+                    {
+                        time: '15:20',
+                        type: 'must',
+                        name: '亞爾競技場 & 古代劇院',
+                        detail: '感受古羅馬遺風。',
+                        guide: [
+                            { type: 'info', icon: 'fa-eye', text: '【快閃策略】外圍拍照即可，足以拍下宏偉感。古代劇院可從欄杆外看著名羅馬柱。' }
+                        ],
+                        nav: 'Arles Amphitheatre'
+                    },
+                    {
+                        time: '15:45',
+                        type: 'spot',
+                        name: '共和國廣場 & 聖托菲姆教堂',
+                        detail: '位於亞爾市中心。欣賞廣場上的羅馬方尖碑。',
+                        guide: [{ type: 'must', icon: 'fa-archway', text: '【必看精華】聖托菲姆教堂的正門雕刻極其精美，不需入內，在門口欣賞即可。' }],
+                        nav: "Cathédrale Saint-Trophime d'Arles"
+                    },
+                    {
+                        time: '16:00',
+                        type: 'spot',
+                        name: '名畫實景：梵谷咖啡廳',
+                        detail: '畫作《夜間咖啡館》地點拍照。',
+                        guide: [{ type: 'must', icon: 'fa-camera', text: '【拍照即可】店家評價低，不建議在此消費坐下，以免耽誤行程。' }],
+                        nav: 'Le Café Van Gogh'
+                    },
+                    {
+                        time: '16:15',
+                        type: 'must',
+                        name: '療癒終點：梵谷療養院',
+                        detail: 'L\'Espace Van Gogh。',
+                        guide: [
+                            { type: 'must', icon: 'fa-palette', text: '【最美Ending】中庭花園完美復刻梵谷當年畫下的繽紛色彩。' }
+                        ],
+                        nav: 'L\'Espace Van Gogh'
+                    },
+                    {
+                        time: '17:06',
+                        type: 'trans',
+                        name: '回程馬賽',
+                        detail: '預留 20 分鐘步行回亞爾(Arles)車站。搭車 (17:06-18:18) 返回。',
+                        guide: [{ type: 'must', icon: 'fa-location-arrow', text: '亞爾小巷容易繞路，回程請開啟導航直奔月台。' }],
+                        nav: 'Gare de Marseille-Saint-Charles'
+                    }
+                ]
+            },
+            {
+                id: 12, date: '3/21', week: 'SAT', title: '快閃里昂 & 歸途', city: 'Lyon / Geneva', hotel: 'Hotel NH Geneva Airport', items: [
+                    {
+                        time: '07:36',
+                        type: 'trans',
+                        name: '前往里昂 (Lyon)',
+                        detail: '06:00 起床，06:30 早餐 & Check out。搭乘火車 (07:36-09:20)。',
+                        guide: [
+                            { type: 'must', icon: 'fa-euro-sign', text: '【重要】此段為高鐵，需先劃好位 (劃位費 €25)。' },
+                            { type: 'info', icon: 'fa-suitcase', text: '抵達後先將行李寄放在 Lyon Part-Dieu 車站以方便行動。' }
+                        ],
+                        nav: 'Gare de Lyon Part-Dieu'
+                    },
+                    {
+                        time: '09:50',
+                        type: 'trans',
+                        name: '前進山頂',
+                        detail: '購買 24 小時券 (約 6.7 歐)',
+                        guide: [{ type: 'info', icon: 'fa-train-subway', text: '動線：地鐵 B 線 (從Lyon Part-Dieu車站出發，往 St-Genis-Laval 的方向坐2站) -> Saxe-Gambetta 轉 D 線 (向Gare de Vaise坐 2 站) -> Vieux Lyon 轉 F1 纜車(不用出站直接找 Funiculaire 的指標。請認明 F1 往 Fourvière 的車)。' }],
+                        nav: 'Fourvière'
+                    },
+                    {
+                        time: '10:10',
+                        type: 'must',
+                        name: '高點：聖母院與古羅馬劇場。',
+                        detail: '里昂的象徵。參觀富維耶聖母院並在後方平台俯瞰全城(早上光線最適合拍紅屋頂)',
+                        guide: [
+                            {
+                                type: 'must',
+                                icon: 'fa-camera',
+                                text: '參觀完聖母院後，不要走路去劇場。回到纜車站搭乘F1纜車下山坐1站到Minimes Théâtres Romains站，出站即達古羅馬劇場，完全不需爬坡。'
+                            },
+                            {
+                                type: 'must',
+                                icon: 'fa-restroom',
+                                text: '在聖母院面對大門的左側(北側)有免費的公共廁所。劇場附設的博物館入口處通常有廁所。'
+                            }
+                        ],
+                        nav: 'Basilique Notre-Dame de Fourvière'
+                    },
+                    {
+                        time: '11:30',
+                        type: 'must',
+                        name: '里昂老城美食 & 秘密串廊',
+                        detail: '探索老城石板路。尋找藏在門後的秘密通道 (Traboules)。',
+                        guide: [
+                            {
+                                type: 'info', icon: 'fa-train-subway', text: '從劇場門口搭乘F1纜車下山回到 Vieux Lyon 站。在老城區里昂小館風格的餐廳享用午餐'
+                            },
+                            {
+                                type: 'info', icon: 'fa-door-open', text: '【尋寶地點】找 Rue Saint-Jean 路上的入口，此區是老城核心。聖尚教堂前也適合拍照。'
+                            },
+                            {
+                                type: 'info', icon: 'fa-camera', text: '聖尚首席主教座堂(Cathédrale Saint-Jean-Baptiste)門口也是很好的拍照地點。'
+                            }
+                        ],
+                        nav: 'Vieux Lyon'
+                    },
+                    {
+                        time: '13:30',
+                        type: 'trans',
+                        name: '索恩河畔與半島區',
+                        detail: '沃土廣場(Place des Terreaux)看噴泉與市政廳。如果時間充裕還可以去看里昂人壁畫(Fresque des Lyonnais)',
+                        guide: [
+                            {
+                                type: 'info', icon: 'fa-train-subway', text: '抵達 Vieux Lyon 站，搭 31 號公車 往 Cité Edouard Herriot 方向，在 La Feuillée下車。'
+                            },
+                            {
+                                type: 'info', icon: 'fa-restroom', text: 'Cordeliers 站旁的 Monoprix 超市及 Place Bellecour 附近的Printemps(春天百貨)有付費廁所。'
+                            }
+                        ],
+                        nav: 'Place des Terreaux'
+                    },
+                    {
+                        time: '14:45',
+                        type: 'trans',
+                        name: '隆河畔與白萊果廣場',
+                        detail: '在白萊果廣場拍照，感受歐洲最大行人廣場的開闊感。',
+                        guide: [
+                            { type: 'must', icon: 'fa-camera', text: '從廣場的 Hôtel de Ville - Louis Pradel 站搭乘地鐵A線(往Perrache方向)坐2站到 Bellecour 站。' }
+                        ],
+                        nav: 'Place Bellecour'
+                    },
+                    {
+                        time: '15:30',
+                        type: 'trans',
+                        name: '回程',
+                        detail: '12:00 回車站領行李。搭火車 (12:38-14:35) 前往日內瓦機場。',
+                        guide: [
+                            { type: 'must', icon: 'fa-train-subway', text: '從Bellecour站搭乘地鐵D線回到Saxe - Gambetta站，轉地鐵B線回到Gare Part-Dieu站。' },
+                            { type: 'food', icon: 'fa-train-subway', text: ' 16:00 前回到Lyon Part Dieu車站領取行李。取完行李，準備搭車(16:38-18:35, 19:05-19:11, 在 Genève 站轉車)' },
+                            { type: 'food', icon: 'fa-train-subway', text: ' 下車後搭乘 5 號公車，只需2站(約4分鐘)，在Palexpo站下車' }
+                        ],
+                        nav: 'Hotel NH Geneva Airport'
+                    },
+                ]
+            },
+            {
+                id: 13, date: '3/22', week: 'SUN', title: '準備回台灣', city: 'Taipei', hotel: '家', items: [
+                    {
+                        time: '9:35',
+                        type: 'trans',
+                        name: '離境：奧地利航空 OS152',
+                        detail: '9:35 起飛 -> 3/22 11:10抵達維也納機場(VIE)第三航廈 -> 轉機 6.5 小時，搭乘長榮航空 BR062 ，17:55 從維也納機場(VIE)第三航廈起飛，3/23 16:00抵達臺灣桃園國際機場(TPE)第二航廈。',
+                        guide: [{ type: 'info', icon: 'fa-plane-up', text: '抵達機場後完成托運與過海關，可先買點食物補充體力。' }],
+                        nav: 'Geneva Airport'
+                    }
+                ]
+            }
+        ];
 
-            // 計算點擊位置
-            const rect = button.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
+        let currentDayIdx = 0;
 
-            ripple.style.left = (x - 10) + 'px';
-            ripple.style.top = (y - 10) + 'px';
-            ripple.style.animation = 'ripple-animation 0.6s ease-out';
-
-            button.style.position = 'relative';
-            button.style.overflow = 'hidden';
-            button.appendChild(ripple);
-
-            // 移除波紋
-            setTimeout(() => ripple.remove(), 600);
-
-            // 顯示點擊提示
-            alert('你點擊了按鈕！');
+        function initDateBar() {
+            const dateBar = document.getElementById('dateBar');
+            dateBar.innerHTML = '';
+            tripData.forEach((day, index) => {
+                const btn = document.createElement('div');
+                btn.id = `tab-${index}`;
+                btn.className = `date-tab flex flex-col items-center justify-center h-16 rounded-2xl bg-white border border-gray-100 cursor-pointer text-gray-400`;
+                btn.onclick = () => selectDay(index);
+                btn.innerHTML = `<span class="text-[9px] font-black uppercase mb-1">${day.week}</span><span class="text-sm font-black text-gray-900">${day.date.split('/')[1]}</span>`;
+                dateBar.appendChild(btn);
+            });
+            selectDay(0);
         }
+
+        function selectDay(index) {
+            currentDayIdx = index;
+            document.querySelectorAll('.date-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${index}`).classList.add('active');
+            document.getElementById(`tab-${index}`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            renderDayContent(index);
+            document.getElementById('navLabelDay').innerText = `DAY ${tripData[index].id}`;
+            document.getElementById('navLabelDate').innerText = `${tripData[index].date} ${tripData[index].week}`;
+        }
+
+        function navDay(step) {
+            let next = currentDayIdx + step;
+            if (next >= 0 && next < tripData.length) selectDay(next);
+        }
+
+        function renderDayContent(idx) {
+            const day = tripData[idx];
+            const appBody = document.getElementById('appBody');
+            let html = `<div class="mb-4 pl-1"><div class="flex items-center space-x-2"><span class="bg-blue-600 w-1.5 h-6 rounded-full"></span><h2 class="text-xl font-black text-gray-800">${day.title}</h2></div><p class="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-widest ml-3.5"><i class="fa-solid fa-location-dot"></i> ${day.city} &nbsp; | &nbsp; <i class="fa-solid fa-hotel"></i> ${day.hotel}</p></div>`;
+            day.items.forEach((item, i) => {
+                const icon = { trans: 'fa-bus-simple', spot: 'fa-camera-retro', food: 'fa-utensils', work: 'fa-award', gift: 'fa-gift', must: 'fa-star', info: 'fa-circle-info' }[item.type] || 'fa-clock';
+                const tagType = { trans: 'tag-trans', food: 'tag-food', work: 'tag-work', gift: 'tag-gift', must: 'tag-must' }[item.type] || 'tag-info';
+                html += `
+                <div onclick="openModal(${idx}, ${i})" class="bg-white rounded-[2rem] p-5 mb-4 shadow-sm border border-gray-100 active:scale-[0.98] transition-all cursor-pointer text-left">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-black text-white bg-gray-900 px-2.5 py-1 rounded-lg">${item.time}</span>
+                            <span class="tag ${tagType}">${item.type}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                    </div>
+                    <h3 class="font-black text-gray-900 flex items-center text-sm">
+                        <i class="fa-solid ${icon} mr-2 text-xs opacity-20"></i> ${item.name}
+                    </h3>
+                </div>`;
+            });
+            appBody.innerHTML = html;
+        }
+
+        function openModal(dayIdx, itemIdx) {
+            const item = tripData[dayIdx].items[itemIdx];
+            document.getElementById('modalTime').innerText = item.time;
+            document.getElementById('modalTitle').innerText = item.name;
+            document.getElementById('modalDetail').innerText = item.detail;
+            const tagContainer = document.getElementById('modalTags');
+            tagContainer.innerHTML = `<span class="tag tag-info">${item.type}</span>`;
+            const guideContainer = document.getElementById('modalGuide');
+            const guideSection = document.getElementById('modalGuideSection');
+            if (item.guide && item.guide.length > 0) {
+                guideSection.style.display = 'block';
+                guideContainer.innerHTML = item.guide.map(g => `
+                    <div class="flex items-start space-x-3 bg-white border border-gray-100 p-4 rounded-2xl shadow-sm">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${g.type === 'must' || g.type === 'food' ? 'bg-red-50 text-red-500' : 'bg-blue-50 text-blue-500'}">
+                            <i class="fa-solid ${g.icon} text-xs"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-700 leading-normal text-left whitespace-pre-wrap">${g.text}</p>
+                    </div>
+                `).join('');
+            } else {
+                guideSection.style.display = 'none';
+            }
+            const navBtn = document.getElementById('modalNavBtn');
+            navBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.nav || item.name + ' ' + tripData[dayIdx].city)}`;
+            document.getElementById('detailModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onload = initDateBar;
     </script>
-
-    <style>
-        @keyframes ripple-animation {
-            from {
-                width: 20px;
-                height: 20px;
-                opacity: 0.6;
-            }
-
-            to {
-                width: 300px;
-                height: 300px;
-                opacity: 0;
-            }
-        }
-    </style>
 </body>
 
 </html>
